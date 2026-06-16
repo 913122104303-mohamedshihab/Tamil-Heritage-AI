@@ -11,6 +11,14 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.local
+.env.*.local
+
+# Package Manager Lockfiles
+bun.lock
+bun.lockb
+
 
 # Editor directories and files
 .vscode/*
