@@ -1,0 +1,413 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Merriweather:wght@300;400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Ancient Tamil Wisdom Design System
+   4-Phase Temple Journey: Outer Temple → Crossing → Inner Sanctum
+   All colors in HSL format */
+
+@layer base {
+  :root {
+    /* ===== PHASE 1: OUTER TEMPLE — Warm parchment sanctuary ===== */
+    --background: 37 40% 95%; /* #FAF7F2 warm parchment */
+    --foreground: 16 30% 16%; /* #3E2723 deep grounding brown */
+
+    --card: 37 35% 96%;
+    --card-foreground: 16 30% 16%;
+
+    --popover: 37 40% 95%;
+    --popover-foreground: 16 30% 16%;
+
+    /* Primary - Temple Gold */
+    --primary: 38 55% 52%; /* #C49A45 */
+    --primary-foreground: 36 33% 98%;
+
+    /* Secondary - Palm Leaf Green */
+    --secondary: 79 50% 32%;
+    --secondary-foreground: 36 33% 98%;
+
+    /* Muted */
+    --muted: 36 22% 90%;
+    --muted-foreground: 16 18% 48%; /* #8D6E63 muted warm brown */
+
+    /* Accent */
+    --accent: 16 45% 48%;
+    --accent-foreground: 36 33% 98%;
+
+    /* Destructive */
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 36 33% 98%;
+
+    /* UI */
+    --border: 36 28% 82%;
+    --input: 36 25% 88%;
+    --ring: 38 55% 52%;
+    --radius: 0.75rem;
+
+    /* Custom tokens */
+    --temple-gold: 38 55% 52%;
+    --temple-gold-light: 38 45% 68%;
+    --temple-gold-dark: 38 65% 35%;
+    --palm-green: 79 50% 32%;
+    --palm-green-light: 79 40% 55%;
+    --stone-gray: 24 10% 35%;
+    --parchment: 37 40% 95%;
+    --parchment-dark: 36 25% 90%;
+    --parchment-light: 37 45% 97%;
+    --deep-brown: 24 30% 18%;
+    --terracotta: 16 45% 48%;
+    --copper: 25 55% 42%;
+    --moral-glow: 45 60% 95%;
+    --moral-border: 38 45% 68%;
+
+    /* Gradients & Shadows */
+    --gradient-temple: linear-gradient(135deg, hsl(43 70% 45%), hsl(25 60% 40%));
+    --gradient-parchment: linear-gradient(180deg, hsl(39 50% 96%), hsl(39 40% 88%));
+    --gradient-palm: linear-gradient(135deg, hsl(79 50% 32%), hsl(79 40% 45%));
+
+    --shadow-temple: 0 4px 20px -4px hsl(24 40% 15% / 0.15);
+    --shadow-card: 0 8px 32px -8px hsl(24 40% 15% / 0.12);
+    --shadow-glow: 0 0 30px -5px hsl(43 70% 45% / 0.3);
+
+    /* Sidebar */
+    --sidebar-background: 24 30% 12%;
+    --sidebar-foreground: 39 50% 92%;
+    --sidebar-primary: 43 70% 50%;
+    --sidebar-primary-foreground: 24 40% 10%;
+    --sidebar-accent: 24 25% 18%;
+    --sidebar-accent-foreground: 39 50% 92%;
+    --sidebar-border: 24 20% 20%;
+    --sidebar-ring: 43 70% 45%;
+
+    /* Transition speed for the Crossing */
+    --theme-transition: 1500ms;
+  }
+
+  /* ===== SANCTUM MODE — Deep dark, intimate, confessional ===== */
+  html.sanctum {
+    --background: 30 20% 7%;    /* #151412 deep sanctum dark */
+    --foreground: 36 25% 88%;   /* #E5E0D8 warm light text */
+
+    --card: 30 18% 10%;
+    --card-foreground: 36 25% 88%;
+
+    --popover: 30 18% 9%;
+    --popover-foreground: 36 25% 88%;
+
+    --primary: 38 55% 52%;
+    --primary-foreground: 30 20% 7%;
+
+    --secondary: 79 35% 35%;
+    --secondary-foreground: 36 25% 92%;
+
+    --muted: 30 15% 16%;
+    --muted-foreground: 36 15% 55%;
+
+    --accent: 16 40% 45%;
+    --accent-foreground: 36 25% 95%;
+
+    --border: 30 15% 18%;
+    --input: 30 15% 14%;
+
+    --temple-gold: 38 55% 52%;
+    --temple-gold-light: 38 45% 65%;
+    --temple-gold-dark: 38 65% 40%;
+    --parchment: 30 18% 12%;
+    --parchment-dark: 30 15% 9%;
+    --deep-brown: 36 25% 88%;
+    --moral-glow: 38 40% 12%;
+    --moral-border: 38 50% 30%;
+  }
+
+  /* Smooth CSS variable transitions */
+  html {
+    transition: background-color var(--theme-transition) ease,
+                color var(--theme-transition) ease;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Merriweather', Georgia, serif;
+    transition: background-color var(--theme-transition) ease,
+                color var(--theme-transition) ease;
+  }
+
+  .tamil-text {
+    font-family: 'Noto Serif Tamil', serif;
+    line-height: 1.8;
+    letter-spacing: 0.02em;
+  }
+
+  h1, h2, h3, h4, h5, h6, .heading {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+}
+
+@layer components {
+  /* ===== Sanctum Card — dark intimate container ===== */
+  .sanctum-card {
+    @apply relative overflow-hidden rounded-2xl;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 8px 40px -12px hsl(var(--temple-gold) / 0.08);
+    transition: background-color var(--theme-transition) ease,
+                border-color var(--theme-transition) ease;
+  }
+
+  .sanctum-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, hsl(var(--temple-gold)), transparent);
+    opacity: 0.6;
+  }
+
+  /* ===== Sanctum Accordion ===== */
+  .sanctum-accordion-item {
+    @apply relative rounded-xl overflow-hidden;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    transition: background-color var(--theme-transition) ease;
+  }
+
+  /* ===== Moral Glow Box ===== */
+  .moral-glow-box {
+    background: hsl(var(--moral-glow));
+    border: 1px solid hsl(var(--moral-border));
+    box-shadow: 0 0 40px -10px hsl(var(--temple-gold) / 0.15);
+    transition: background-color var(--theme-transition) ease,
+                border-color var(--theme-transition) ease,
+                box-shadow 0.6s ease;
+  }
+
+  /* ===== Story Content — HTML rendered stories ===== */
+  .story-content {
+    @apply relative;
+  }
+
+  .story-content p {
+    @apply text-base md:text-lg leading-relaxed mb-6;
+    color: hsl(var(--foreground) / 0.9);
+    transition: opacity 0.5s ease;
+  }
+
+  /* Drop cap on first paragraph */
+  .story-content p:first-of-type::first-letter {
+    float: left;
+    font-size: 3.5rem;
+    line-height: 0.8;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: hsl(var(--temple-gold));
+    margin-right: 0.5rem;
+    margin-top: 0.15rem;
+    filter: drop-shadow(0 0 8px hsl(var(--temple-gold) / 0.3));
+  }
+
+  .story-content.tamil-story p {
+    font-family: 'Noto Serif Tamil', serif;
+    line-height: 2;
+    @apply text-lg;
+  }
+
+  /* Ego text — internal justifications in italic */
+  .story-content i,
+  .story-content em {
+    color: hsl(var(--muted-foreground));
+    font-style: italic;
+    opacity: 0.75;
+  }
+
+  /* Blockquote — Epiphany Block */
+  .story-content blockquote {
+    @apply relative my-8 py-6 px-6 rounded-xl;
+    background: hsl(var(--temple-gold) / 0.08);
+    border-left: 4px solid hsl(var(--temple-gold));
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    transition: transform 0.5s ease, box-shadow 0.5s ease, opacity 0.5s ease;
+  }
+
+  .story-content blockquote p {
+    @apply mb-0 text-lg md:text-xl;
+    color: hsl(var(--temple-gold));
+    font-style: italic;
+  }
+
+  /* ===== PHASE 4: Epiphany active — blockquote glows, paragraphs dim ===== */
+  .story-content.epiphany-active blockquote {
+    transform: scale(1.02);
+    box-shadow: 0 0 40px -8px hsl(var(--temple-gold) / 0.3);
+  }
+
+  .story-content.epiphany-active p:not(blockquote p) {
+    opacity: 0.4;
+  }
+
+  .story-content.epiphany-active blockquote p {
+    opacity: 1;
+  }
+
+  /* ===== Confessional Input ===== */
+  .confessional-input:focus + .confessional-glow {
+    opacity: 1;
+  }
+
+  /* ===== Legacy card styles ===== */
+  .palm-card {
+    @apply relative overflow-hidden rounded-lg;
+    background: linear-gradient(180deg, hsl(var(--card)), hsl(var(--parchment-dark)));
+    box-shadow: var(--shadow-card);
+    border: 1px solid hsl(var(--border));
+  }
+
+  .palm-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-temple);
+  }
+
+  .temple-border {
+    @apply relative;
+    border: 2px solid hsl(var(--temple-gold));
+    border-radius: var(--radius);
+  }
+
+  .verse-card {
+    @apply relative p-6 rounded-xl;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 4px 20px -8px hsl(var(--temple-gold) / 0.08);
+    transition: background-color var(--theme-transition) ease;
+  }
+
+  .chat-bubble-user {
+    @apply relative py-3 px-5 rounded-2xl rounded-br-sm;
+    background: var(--gradient-palm);
+    color: hsl(var(--secondary-foreground));
+  }
+
+  .chat-bubble-ai {
+    @apply relative py-4 px-5 rounded-2xl rounded-bl-sm;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-temple);
+  }
+
+  .ornament {
+    @apply inline-flex items-center justify-center;
+    color: hsl(var(--temple-gold));
+  }
+
+  .btn-temple {
+    @apply relative px-6 py-3 rounded-lg font-medium transition-all duration-300;
+    background: var(--gradient-temple);
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-temple);
+  }
+
+  .btn-temple:hover {
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-2px);
+  }
+
+  .ancient-input {
+    @apply w-full px-4 py-3 rounded-lg transition-all duration-200;
+    background: hsl(var(--parchment));
+    border: 2px solid hsl(var(--border));
+    font-family: 'Merriweather', serif;
+  }
+
+  .ancient-input:focus {
+    @apply outline-none;
+    border-color: hsl(var(--temple-gold));
+    box-shadow: 0 0 0 3px hsl(var(--temple-gold) / 0.15);
+  }
+
+  .wisdom-badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+    background: hsl(var(--temple-gold) / 0.15);
+    color: hsl(var(--temple-gold-dark));
+    border: 1px solid hsl(var(--temple-gold) / 0.3);
+  }
+}
+
+@layer utilities {
+  .text-gradient-temple {
+    background: var(--gradient-temple);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glow-temple {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .bg-palm-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 0C50 27.6142 27.6142 50 0 50C27.6142 50 50 72.3858 50 100C50 72.3858 72.3858 50 100 50C72.3858 50 50 27.6142 50 0Z' fill='%236B8E23' fill-opacity='0.03'/%3E%3C/svg%3E");
+  }
+
+  .bg-temple-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L40 20L20 40L0 20Z' fill='none' stroke='%23C9A227' stroke-width='0.5' stroke-opacity='0.08'/%3E%3C/svg%3E");
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-glow-pulse {
+    animation: glowPulse 2s ease-in-out infinite;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.5s ease-out;
+  }
+}
+
+/* Keyframe animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 20px -5px hsl(var(--temple-gold) / 0.4); }
+  50% { box-shadow: 0 0 30px -5px hsl(var(--temple-gold) / 0.6); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: hsl(var(--muted)); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: hsl(var(--temple-gold) / 0.5); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--temple-gold)); }
+
+/* Selection */
+::selection {
+  background: hsl(var(--temple-gold) / 0.3);
+  color: hsl(var(--deep-brown));
+}

@@ -1,0 +1,4 @@
+project_id = "ugszppryldsxcrjyngab"
+
+[functions.tamil-wisdom]
+verify_jwt = false
