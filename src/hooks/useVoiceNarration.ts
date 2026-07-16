@@ -100,6 +100,7 @@ export function useVoiceNarration(): VoiceNarrationReturn {
     
     const utterance = new SpeechSynthesisUtterance(text);
     utteranceRef.current = utterance;
+    console.log("[VoiceNarration] Speaking text (" + language + "):", text);
     
     // Set voice
     const voice = getVoiceForLanguage(language);
