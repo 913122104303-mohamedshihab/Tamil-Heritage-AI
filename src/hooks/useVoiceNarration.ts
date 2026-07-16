@@ -131,16 +131,8 @@ export function useVoiceNarration(): VoiceNarrationReturn {
     const voice = getVoiceForLanguage(languageRef.current);
     if (voice) {
       utterance.voice = voice;
-    } else if (languageRef.current === 'tamil') {
-      console.warn("[VoiceNarration] No Tamil voice found on this system.");
-      setState({
-        isPlaying: false,
-        isPaused: false,
-        currentLanguage: null,
-        error: "Tamil voice pack is missing on your device. Please install it in system settings."
-      });
-      isSpeakingRef.current = false;
-      return;
+    } else {
+      console.log("[VoiceNarration] No explicit voice found for " + languageRef.current + ", falling back to browser language tag.");
     }
     
     // Adjust settings for better narration
@@ -172,13 +164,24 @@ export function useVoiceNarration(): VoiceNarrationReturn {
         return;
       }
       
+      console.error("[VoiceNarration] Speech error:", event);
+      
+      // Stop the queue
+      queueRef.current = [];
+      isSpeakingRef.current = false;
+      
+      // Determine if error is due to a missing voice pack
+      let friendlyError = `Speech error: ${event.error}`;
+      if (event.error === 'language-unavailable' || event.error === 'voice-unavailable') {
+        friendlyError = "Tamil voice pack is missing on your device. Please install it in system settings.";
+      }
+      
       setState({
         isPlaying: false,
         isPaused: false,
         currentLanguage: null,
-        error: `Speech error: ${event.error}`
+        error: friendlyError
       });
-      isSpeakingRef.current = false;
     };
     
     utterance.onpause = () => {
