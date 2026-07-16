@@ -29,6 +29,12 @@ export function useVoiceNarration(): VoiceNarrationReturn {
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   
+  // Audio queue refs to bypass Chrome's 15-second SpeechSynthesis timeout bug
+  const queueRef = useRef<string[]>([]);
+  const currentChunkIndexRef = useRef<number>(0);
+  const languageRef = useRef<'tamil' | 'english'>('english');
+  const isSpeakingRef = useRef<boolean>(false);
+  
   // Check if speech synthesis is supported
   const isSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
   
@@ -88,62 +94,70 @@ export function useVoiceNarration(): VoiceNarrationReturn {
     
     return englishVoices[0] || availableVoices[0] || null;
   }, [availableVoices]);
-  
-  const speak = useCallback((text: string, language: 'tamil' | 'english') => {
-    if (!isSupported) {
-      setState(prev => ({ ...prev, error: 'Speech synthesis not supported in this browser.' }));
-      return;
-    }
+
+  // Recursively speak the next chunk in the queue
+  const speakNextChunk = useCallback(() => {
+    if (!isSupported) return;
     
-    // Stop any ongoing speech
-    window.speechSynthesis.cancel();
+    const index = currentChunkIndexRef.current;
+    const queue = queueRef.current;
     
-    const utterance = new SpeechSynthesisUtterance(text);
-    utteranceRef.current = utterance;
-    console.log("[VoiceNarration] Speaking text (" + language + "):", text);
-    
-    // Set voice
-    const voice = getVoiceForLanguage(language);
-    if (voice) {
-      utterance.voice = voice;
-    }
-    
-    // Adjust settings for better narration
-    utterance.rate = language === 'tamil' ? 0.85 : 0.9; // Slightly slower for clarity
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
-    
-    // Set language tag
-    utterance.lang = language === 'tamil' ? 'ta-IN' : 'en-IN';
-    
-    // Event handlers
-    utterance.onstart = () => {
-      setState({
-        isPlaying: true,
-        isPaused: false,
-        currentLanguage: language,
-        error: null
-      });
-    };
-    
-    utterance.onend = () => {
+    if (index >= queue.length) {
+      // Finished all chunks!
       setState({
         isPlaying: false,
         isPaused: false,
         currentLanguage: null,
         error: null
       });
+      isSpeakingRef.current = false;
+      return;
+    }
+    
+    const chunkText = queue[index].trim();
+    if (!chunkText) {
+      // Skip empty chunks
+      currentChunkIndexRef.current++;
+      speakNextChunk();
+      return;
+    }
+    
+    const utterance = new SpeechSynthesisUtterance(chunkText);
+    utteranceRef.current = utterance;
+    console.log("[VoiceNarration] Speaking chunk " + (index + 1) + " of " + queue.length + ":", chunkText);
+    
+    // Set voice
+    const voice = getVoiceForLanguage(languageRef.current);
+    if (voice) {
+      utterance.voice = voice;
+    }
+    
+    // Adjust settings for better narration
+    utterance.rate = languageRef.current === 'tamil' ? 0.85 : 0.9; // Slightly slower for clarity
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
+    
+    // Set language tag
+    utterance.lang = languageRef.current === 'tamil' ? 'ta-IN' : 'en-IN';
+    
+    // Event handlers
+    utterance.onstart = () => {
+      setState({
+        isPlaying: true,
+        isPaused: false,
+        currentLanguage: languageRef.current,
+        error: null
+      });
+    };
+    
+    utterance.onend = () => {
+      currentChunkIndexRef.current++;
+      speakNextChunk();
     };
     
     utterance.onerror = (event) => {
       // Don't treat 'interrupted' or 'canceled' as errors
       if (event.error === 'interrupted' || event.error === 'canceled') {
-        setState({
-          isPlaying: false,
-          isPaused: false,
-          currentLanguage: null,
-          error: null
-        });
         return;
       }
       
@@ -153,6 +167,7 @@ export function useVoiceNarration(): VoiceNarrationReturn {
         currentLanguage: null,
         error: `Speech error: ${event.error}`
       });
+      isSpeakingRef.current = false;
     };
     
     utterance.onpause = () => {
@@ -165,6 +180,41 @@ export function useVoiceNarration(): VoiceNarrationReturn {
     
     window.speechSynthesis.speak(utterance);
   }, [isSupported, getVoiceForLanguage]);
+  
+  const speak = useCallback((text: string, language: 'tamil' | 'english') => {
+    if (!isSupported) {
+      setState(prev => ({ ...prev, error: 'Speech synthesis not supported in this browser.' }));
+      return;
+    }
+    
+    // Stop any ongoing speech
+    window.speechSynthesis.cancel();
+    
+    // Split text into chunks (sentences) by period, question mark, and exclamation mark, preserving delimiters
+    const chunks = text
+      .split(/([.!?])/g)
+      .reduce((acc: string[], cur: string, idx: number) => {
+        if (idx % 2 === 0) {
+          acc.push(cur);
+        } else {
+          if (acc.length > 0) {
+            acc[acc.length - 1] += cur; // Add the punctuation back to the end of the sentence
+          }
+        }
+        return acc;
+      }, [])
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+      
+    if (chunks.length === 0) return;
+    
+    queueRef.current = chunks;
+    currentChunkIndexRef.current = 0;
+    languageRef.current = language;
+    isSpeakingRef.current = true;
+    
+    speakNextChunk();
+  }, [isSupported, speakNextChunk]);
   
   const pause = useCallback(() => {
     if (isSupported && window.speechSynthesis.speaking) {
@@ -181,6 +231,9 @@ export function useVoiceNarration(): VoiceNarrationReturn {
   const stop = useCallback(() => {
     if (isSupported) {
       window.speechSynthesis.cancel();
+      queueRef.current = [];
+      currentChunkIndexRef.current = 0;
+      isSpeakingRef.current = false;
       setState({
         isPlaying: false,
         isPaused: false,
@@ -230,8 +283,8 @@ export function prepareTextForNarration(text: string): string {
   }
 
   return cleanText
-    // Replace ampersand symbol with the word 'and' so it's not spoken as 'ampersand'
-    .replace(/&/g, ' and ')
+    // Replace ampersand symbol with a comma for a natural pause (instead of speaking 'and')
+    .replace(/&/g, ', ')
     // Remove all types of quotes (double, single, smart quotes)
     .replace(/[""''“”‘’`]/g, '')
     // Replace ellipsis with pause
