@@ -196,7 +196,7 @@ serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "gemini-3-flash-preview",
+          model: "gemini-3.1-flash-lite",
           messages: [
             { role: "system", content: selectionPrompt },
             { role: "user", content: question },
@@ -346,7 +346,7 @@ serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "gemini-3-flash-preview",
+          model: "gemini-3.1-flash-lite",
           messages: [
             { role: "system", content: storySystemPrompt },
             {

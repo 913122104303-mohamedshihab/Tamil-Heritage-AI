@@ -212,6 +212,13 @@ export function useVoiceNarration(): VoiceNarrationReturn {
 // Utility to prepare text for narration (clean up formatting)
 export function prepareTextForNarration(text: string): string {
   return text
+    // Remove HTML tags
+    .replace(/<[^>]*>/g, '')
+    // Decode common HTML entities
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
     // Remove quotes around Tamil text
     .replace(/["""]/g, '')
     // Replace ellipsis with pause
