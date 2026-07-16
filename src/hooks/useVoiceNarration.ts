@@ -213,7 +213,12 @@ export function useVoiceNarration(): VoiceNarrationReturn {
     languageRef.current = language;
     isSpeakingRef.current = true;
     
-    speakNextChunk();
+    // Introduce a 250ms delay after cancel() before speaking to avoid the Chrome cancel-speak bug
+    setTimeout(() => {
+      if (isSpeakingRef.current) {
+        speakNextChunk();
+      }
+    }, 250);
   }, [isSupported, speakNextChunk]);
   
   const pause = useCallback(() => {
