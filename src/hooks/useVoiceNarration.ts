@@ -44,6 +44,7 @@ export function useVoiceNarration(): VoiceNarrationReturn {
     
     const loadVoices = () => {
       const voices = window.speechSynthesis.getVoices();
+      console.log("[VoiceNarration] Available system voices:", voices.map(v => `${v.name} (${v.lang})`));
       setAvailableVoices(voices);
     };
     
@@ -130,6 +131,16 @@ export function useVoiceNarration(): VoiceNarrationReturn {
     const voice = getVoiceForLanguage(languageRef.current);
     if (voice) {
       utterance.voice = voice;
+    } else if (languageRef.current === 'tamil') {
+      console.warn("[VoiceNarration] No Tamil voice found on this system.");
+      setState({
+        isPlaying: false,
+        isPaused: false,
+        currentLanguage: null,
+        error: "Tamil voice pack is missing on your device. Please install it in system settings."
+      });
+      isSpeakingRef.current = false;
+      return;
     }
     
     // Adjust settings for better narration
